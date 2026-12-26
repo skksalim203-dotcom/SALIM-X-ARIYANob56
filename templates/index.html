@@ -1,1 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!--
+  ==============================================================================
+   OB56 w GLORY BOT — Clean & Real-Data Web Interface
+   Developer & Owner: MASHUK (Dev MASHUK)
 
+   [WARNING / সতর্কবার্তা]
+   This interface and codebase belong exclusively to MASHUK (Dev ARIYAN).
+   Stealing, copying, or running this under another credit/name is strictly
+   prohibited. Strict action will be taken against violators.
+  ==============================================================================
+-->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#070b18">
+<title>OB56 ARIYAN GLORY BOT</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+<style>
+:root{
+  --bg:#060a16;--bg2:#0c1326;--card:#0e172f;--card2:#0a1124;--line:rgba(56,189,248,.18);
+  --cyan:#22d3ee;--violet:#a855f7;--mint:#34d399;--amber:#fbbf24;--red:#fb7185;
+  --text:#f1f5f9;--dim:#94a3b8;--muted:#64748b;--grad:linear-gradient(135deg,#06b6d4,#6366f1);
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Inter,Segoe UI,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100vh;background:linear-gradient(160deg,#050812,#0b1224 55%,#060a16);color:var(--text);overflow-x:hidden}
+.view-screen{display:none;min-height:100vh;width:100%}.view-screen.active{display:block}#view-login.active{display:flex}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* Toast */
+.toast-wrap{position:fixed;top:14px;right:14px;z-index:9999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{padding:11px 15px;border-radius:10px;background:#0c1428;border:1px solid var(--line);color:#f8fafc;font-size:12px;font-weight:700;min-width:200px;box-shadow:0 12px 30px rgba(0,0,0,.6);pointer-events:auto;animation:fadeIn .2s ease}
+.toast.success{border-color:rgba(52,211,153,.55);color:#6ee7b7}.toast.error{border-color:rgba(251,113,133,.55);color:#fda4af}.toast.info{border-color:rgba(34,211,238,.55);color:#67e8f9}
+
+/* Shared Buttons & Topbar */
+.logo-badge{width:40px;height:40px;border-radius:11px;background:var(--grad);display:grid;place-items:center;font-weight:900;font-size:14px;color:#fff;flex-shrink:0;overflow:hidden;position:relative}
+.logo-badge img{width:100%;height:100%;object-fit:cover;position:relative;z-index:2}
+.logo-badge span{position:absolute;z-index:1}
+.topbar{position:sticky;top:0;z-index:300;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 16px;background:rgba(7,11,24,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(16px)}
+.tb-left{display:flex;align-items:center;gap:10px;min-width:0}
+.tb-brand{font-size:14px;font-weight:900;letter-spacing:.3px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.tb-pill{display:flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.3);font-size:11.5px;font-weight:800;color:#67e8f9}
+.btn,.tb-nav-chip{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:9px;border:1px solid var(--line);background:#0f1933;color:#e2e8f0;font-size:11.5px;font-weight:700;cursor:pointer;transition:.15s}
+.btn:hover,.tb-nav-chip:hover{border-color:var(--cyan)}
+.btn.primary,.btn-gold{background:var(--grad);color:#fff;border:0;font-weight:800}
+.btn-violet{background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;border:0}
+.btn.danger,.btn-danger{border-color:rgba(251,113,133,.4);color:#fda4af;background:rgba(251,113,133,.1)}
+.btn.small{padding:5px 10px;font-size:11px;border-radius:8px}
+.tb-avatar{width:34px;height:34px;border-radius:50%;background:var(--grad);border:1px solid rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;color:#fff;cursor:pointer}
+.avatar-menu{position:fixed;top:56px;right:14px;background:#0d162c;border:1px solid var(--line);border-radius:12px;padding:6px;z-index:450;display:none;box-shadow:0 16px 40px rgba(0,0,0,.85);min-width:190px}
+.avatar-menu.active{display:block}
+.avatar-menu button{width:100%;padding:10px 12px;border:0;background:transparent;color:#e2e8f0;font-size:12px;font-weight:700;text-align:left;cursor:pointer;border-radius:8px;display:flex;align-items:center;gap:8px}
+.avatar-menu button:hover{background:rgba(34,211,238,.12);color:var(--cyan)}.avatar-menu button.danger:hover{color:var(--red)}
+
+/* 1. LOGIN */
+.login-corner-bar{position:fixed;top:14px;right:14px;z-index:60;display:flex;gap:8px}
+.corner-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:10px;cursor:pointer;background:#0e172f;border:1px solid var(--line);color:#e2e8f0;font-size:11.5px;font-weight:750}
+.corner-btn.adm{border-color:rgba(168,85,247,.45);color:#e9d5ff}
+#view-login{align-items:center;justify-content:center;padding:60px 16px 24px}
+#view-login .card{width:100%;max-width:410px;padding:28px 24px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.logo-row{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.brand-name{font-size:16px;font-weight:900;color:#fff}.brand-sub{color:var(--dim);font-size:11px;margin-top:2px}
+#view-login .tabs{display:flex;gap:6px;padding:4px;border-radius:10px;background:#070c1b;border:1px solid var(--line);margin-bottom:16px}
+#view-login .tab{flex:1;min-height:40px;border-radius:8px;background:transparent;border:0;color:var(--dim);font-size:12px;font-weight:800;cursor:pointer}
+#view-login .tab.active{background:var(--grad);color:#fff}
+#view-login .field{position:relative;margin-bottom:11px}
+#view-login .field i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--cyan);font-size:13px}
+#view-login .field input{width:100%;padding:12px 14px 12px 38px;border-radius:10px;background:#070c1b;border:1px solid var(--line);color:#fff;font-size:13.5px;outline:none}
+#view-login .field input:focus{border-color:var(--cyan)}
+#lg-submit-btn{width:100%;min-height:44px;margin-top:8px;border:0;border-radius:10px;cursor:pointer;background:var(--grad);color:#fff;font-size:13px;font-weight:850}
+#lg-err-msg{min-height:16px;text-align:center;margin-top:9px;color:#fda4af;font-size:12px;font-weight:700}
+#view-login .foot{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);text-align:center;color:var(--dim);font-size:11px}
+#lg-confirm-field{display:none}
+
+/* 2. SIMPLE USER DASHBOARD */
+#view-dashboard{padding-bottom:92px}
+#view-dashboard .shell{width:min(100% - 24px,920px);margin:0 auto;padding:16px 0 96px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:16px;margin-bottom:14px}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.card-title{font-size:14.5px;font-weight:850;color:#fff;display:flex;align-items:center;gap:8px}.card-title i{color:var(--cyan)}
+.buy-banner{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-radius:13px;background:linear-gradient(110deg,rgba(6,182,212,.14),rgba(99,102,241,.14));border:1px solid rgba(34,211,238,.3);margin-bottom:14px;cursor:pointer}
+.bb-title{font-size:13.5px;font-weight:800}.bb-sub{font-size:11px;color:var(--dim);margin-top:2px}
+.form-grid-3{display:grid;grid-template-columns:1fr 1.2fr .9fr;gap:10px;margin-bottom:12px}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}
+.field label{font-size:10.5px;color:var(--dim);font-weight:750;text-transform:uppercase}
+.field input,.field select,.field textarea{width:100%;min-height:40px;padding:8px 12px;border-radius:9px;background:#070c1b;border:1px solid var(--line);color:#fff;font-size:13px;outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--cyan)}
+.field select option{background:#0b1224;color:#fff}
+.launch-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 12px;border-radius:9px;background:#080e1f;border:1px solid var(--line);margin-bottom:12px;font-size:11.5px;color:var(--dim)}
+.lf-cost{font:800 11.5px JetBrains Mono,monospace;color:var(--cyan)}
+.launch-btn{width:100%;height:44px;border-radius:10px;border:0;cursor:pointer;background:var(--grad);color:#fff;font-size:13px;font-weight:850;display:flex;align-items:center;justify-content:center;gap:8px}
+.launch-btn.insufficient{background:#111a33;color:var(--muted);border:1px solid var(--line)}
+.launch-btn .fa-spinner{animation:spin .8s linear infinite}
+
+.squad-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px;padding:8px 10px;border-radius:10px;background:#080e1f;border:1px solid var(--line)}
+.sq-filters{display:flex;gap:6px;overflow-x:auto}
+.sq-chip{padding:5px 11px;border-radius:999px;font-size:11px;font-weight:750;border:1px solid var(--line);background:transparent;color:var(--dim);cursor:pointer;white-space:nowrap}
+.sq-chip.active{background:var(--grad);color:#fff;border-color:transparent}
+.sq-tools{display:flex;align-items:center;gap:6px;flex:1;justify-content:flex-end}
+.sq-search{flex:1;min-width:110px;max-width:200px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:#060a16;color:#fff;font-size:11.5px;outline:none}
+.empty-groups{text-align:center;padding:28px 14px;color:var(--dim);font-size:12.5px}
+
+/* Simple Live Guild Summary + Squad Cards */
+.guild-summary-box{background:#091024;border:1px solid rgba(34,211,238,.32);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.gs-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.gs-title{font-size:16px;font-weight:900;color:#fff}
+.gs-sub{font:600 11px JetBrains Mono,monospace;color:var(--dim);margin-top:3px}
+.gs-sync-tag{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:10px;font-weight:800}
+.gs-sync-tag.ok{background:rgba(52,211,153,.14);color:var(--mint);border:1px solid rgba(52,211,153,.35)}
+.gs-sync-tag.wait{background:rgba(251,191,36,.12);color:var(--amber);border:1px solid rgba(251,191,36,.35)}
+.gs-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.gs-kpi{background:#060a16;border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+.gs-kpi .l{font-size:10px;color:var(--dim);font-weight:700}
+.gs-kpi .v{font:800 15px JetBrains Mono,monospace;color:#fff;margin-top:3px}
+.gs-kpi .v.cyan{color:var(--cyan)}.gs-kpi .v.mint{color:var(--mint)}.gs-kpi .v.amber{color:var(--amber)}
+.gs-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.gs-btn{padding:6px 11px;border-radius:8px;font-size:11px;font-weight:750;background:#101b36;border:1px solid var(--line);color:#e2e8f0;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.gs-btn:hover{border-color:var(--cyan)}
+
+.squad-card{background:#0a1226;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.sq-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.sq-name{font-size:14px;font-weight:850;color:#fff}.sq-meta{font-size:11px;color:var(--dim);margin-left:6px}
+.sq-badge{padding:4px 10px;border-radius:999px;font:800 10.5px JetBrains Mono,monospace;display:inline-flex;align-items:center;gap:5px}
+.sq-badge.live{background:rgba(34,211,238,.14);color:var(--cyan);border:1px solid rgba(34,211,238,.35)}
+.sq-badge.ok{background:rgba(52,211,153,.14);color:var(--mint);border:1px solid rgba(52,211,153,.35)}
+.sq-badge.warn{background:rgba(251,191,36,.12);color:var(--amber);border:1px solid rgba(251,191,36,.35)}
+.sq-badge.err{background:rgba(251,113,133,.12);color:var(--red);border:1px solid rgba(251,113,133,.35)}
+.sq-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.sq-stat{background:#060a16;border:1px solid var(--line);border-radius:9px;padding:8px 10px}
+.sq-stat .k{font-size:10px;color:var(--dim);font-weight:700}.sq-stat .v{font:800 13.5px JetBrains Mono,monospace;color:#fff;margin-top:2px}
+.sq-bots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.bot-row{background:#060a16;border:1px solid var(--line);border-radius:9px;padding:8px 10px;display:flex;flex-direction:column;gap:4px}
+.bot-row-top{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.bot-row-name{font-size:12px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bot-row-st{font:700 10px JetBrains Mono,monospace}
+.bot-row-st.ok{color:var(--mint)}.bot-row-st.live{color:var(--cyan)}.bot-row-st.warn{color:var(--amber)}.bot-row-st.err{color:var(--red)}
+.bot-row-btm{display:flex;justify-content:space-between;align-items:center;font:600 10.5px JetBrains Mono,monospace;color:var(--dim)}
+.in-g{color:var(--mint)}.not-g{color:var(--amber)}
+.sq-log{font:500 10.5px JetBrains Mono,monospace;color:var(--dim);background:#060a16;padding:6px 9px;border-radius:7px;margin-bottom:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sq-btns{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.sq-btn{height:34px;border-radius:8px;border:1px solid var(--line);background:#101b36;color:#e2e8f0;font-size:11px;font-weight:750;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.sq-btn:hover{border-color:var(--cyan)}.sq-btn.del{color:#fda4af;border-color:rgba(251,113,133,.35);background:rgba(251,113,133,.08)}
+
+#view-dashboard .nav{position:fixed;bottom:0;left:0;right:0;z-index:200;display:flex;justify-content:space-around;padding:7px 6px;background:rgba(7,11,24,.96);border-top:1px solid var(--line);backdrop-filter:blur(16px)}
+#view-dashboard .nav-btn{flex:1;border:0;background:transparent;color:var(--dim);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:750;padding:6px 4px;border-radius:8px;cursor:pointer}
+#view-dashboard .nav-btn i{font-size:16px}#view-dashboard .nav-btn.active{background:rgba(34,211,238,.14);color:var(--cyan)}
+.tab-page{display:none}.tab-page.active{display:block;animation:fadeIn .2s ease}
+.tx-row{display:flex;align-items:center;justify-content:space-between;padding:11px 13px;border-radius:10px;background:#070c1b;border:1px solid var(--line);margin-bottom:8px;gap:10px}
+.tx-title{font-size:12.5px;font-weight:800}.tx-time{font-size:10.5px;color:var(--dim)}.tx-amt{font:800 13px JetBrains Mono,monospace;color:var(--cyan)}
+.msg{margin-top:10px;padding:10px 12px;border-radius:9px;font-size:12px;font-weight:700;display:none}.msg.ok{background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.4);color:#6ee7b7;display:block}.msg.err{background:rgba(251,113,133,.12);border:1px solid rgba(251,113,133,.4);color:#fda4af;display:block}
+
+/* Modals */
+.modal-bg,.notice-modal-bg,.ARIYAN-pop-bg,.premium-load{position:fixed;inset:0;z-index:500;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(3,5,14,.85);backdrop-filter:blur(10px);overflow-y:auto}
+.notice-modal-bg{z-index:8000}.ARIYAN-pop-bg{z-index:9500}.premium-load{z-index:2000}
+.modal-bg.active,.notice-modal-bg.active,.ARIYAN-pop-bg.active,.premium-load.active{display:flex}
+.modal,.notice-modal,.ARIYAN-pop-card,.launch-modal-box{width:100%;max-width:440px;padding:20px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.9);max-height:calc(100vh - 36px);overflow-y:auto;position:relative}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.modal-head h3{font-size:15px;font-weight:850;display:flex;align-items:center;gap:8px}.modal-head h3 i{color:var(--cyan)}
+.modal-close,.notice-x,.lm-x{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:#070c1b;color:var(--dim);cursor:pointer}
+.notice-x{position:absolute;top:12px;right:12px;border-radius:50%}
+.profile-row{padding:11px;border-radius:11px;background:#070c1b;border:1px solid var(--line);margin-bottom:9px}
+.squad-bot-top{display:flex;align-items:center;gap:10px;margin-bottom:8px}.squad-bot-ic{width:32px;height:32px;border-radius:50%;background:var(--grad);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900}
+.squad-bot-row{display:grid;grid-template-columns:68px minmax(0,1fr) 30px;gap:6px 8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-family:JetBrains Mono,monospace}
+.squad-bot-row .k{font-size:9px;color:var(--muted);text-transform:uppercase}.squad-bot-row .v{font-size:10.5px;color:#e2e8f0;overflow-wrap:anywhere}
+.squad-copy{width:28px;height:26px;border-radius:7px;color:#fff;background:rgba(34,211,238,.15);border:1px solid rgba(34,211,238,.3);cursor:pointer}
+.squad-download{padding-top:10px;margin-top:10px;border-top:1px solid var(--line)}.squad-download[hidden]{display:none}
+.squad-download-btn,.notice-btn,.lm-foot-btn{width:100%;min-height:40px;border-radius:10px;background:var(--grad);color:#fff;border:0;font-weight:850;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.dtl-kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.dtl-kpi{padding:9px 11px;border-radius:9px;background:#070c1b;border:1px solid var(--line)}
+.dtl-kpi .k{font-size:9.5px;color:var(--dim);text-transform:uppercase;font-weight:700}.dtl-kpi .v{font:800 13px JetBrains Mono,monospace;margin-top:2px}.dtl-kpi .s{font:600 10px JetBrains Mono,monospace;color:var(--dim)}
+.dtl-bots{display:flex;flex-direction:column;gap:8px;margin-top:10px}.dtl-bot{padding:9px 11px;border-radius:10px;background:#070c1b;border:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ARIYAN-pop-acts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+.ARIYAN-pop-btn{height:38px;border-radius:9px;font-size:12px;font-weight:750;cursor:pointer;border:0}
+.ARIYAN-pop-btn.cancel{background:#18233f;color:#e2e8f0}.ARIYAN-pop-btn.ok{background:var(--grad);color:#fff}.ARIYAN-pop-btn.ok.danger{background:linear-gradient(135deg,#f43f5e,#be123c)}
+.lm-info{border-radius:10px;background:#070c1b;border:1px solid var(--line);padding:4px 12px;margin-bottom:10px}
+.lm-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:11.5px}.lm-row:last-child{border-bottom:0}
+.lm-bar{height:6px;border-radius:99px;background:#070c1b;overflow:hidden;margin:10px 0}.lm-bar i{display:block;height:100%;width:12%;background:var(--grad);transition:width .35s}
+.lm-live-line{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--dim);margin-bottom:12px}
+.lm-spin-sm{width:13px;height:13px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--cyan);animation:spin .8s linear infinite}
+
+/* 3. INDEXER & 4. ADMIN */
+#view-indexer .wrap,#view-admin .shell{max-width:1180px;margin:0 auto;padding:18px 16px 50px}
+#view-indexer .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.stat{border:1px solid var(--line);border-radius:12px;padding:13px;background:var(--card)}
+.stat .label{font-size:10px;text-transform:uppercase;color:var(--dim);font-weight:800}.stat .value{font:900 22px JetBrains Mono,monospace;margin-top:4px;color:var(--cyan)}
+.stat .hint{font-size:11px;color:var(--muted);margin-top:3px}
+#view-indexer .content{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(280px,1fr);gap:12px}
+.panel{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--card)}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-bottom:10px;margin-bottom:11px;border-bottom:1px solid var(--line)}
+.panel-head h2{font-size:13px;font-weight:850;display:flex;align-items:center;gap:7px}
+.filters{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ftab{padding:5px 9px;border-radius:7px;background:#070c1b;border:1px solid var(--line);color:var(--dim);font-size:11px;font-weight:700;cursor:pointer}.ftab.active{border-color:var(--cyan);color:var(--cyan)}
+.search{background:#070c1b;border:1px solid var(--line);border-radius:8px;color:#fff;padding:6px 10px;outline:none;font-size:12px}
+.account-list,.guild-indexer-list{display:grid;gap:9px}
+.account,.gi-card{border:1px solid var(--line);border-radius:11px;background:#070c1b;padding:11px}
+.logs{display:grid;gap:4px;max-height:520px;overflow:auto}
+.log{display:grid;grid-template-columns:58px 1fr;gap:8px;border-bottom:1px solid rgba(255,255,255,.04);padding:5px;font:11px JetBrains Mono,monospace}.log time{color:var(--muted)}.log.success{color:var(--mint)}.log.warning{color:var(--amber)}.log.error{color:var(--red)}
+.overlay{position:fixed;inset:0;z-index:600;display:none;place-items:center;background:rgba(3,5,14,.84);padding:16px}.overlay.show{display:grid}
+.dialog{width:min(390px,100%);padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+
+/* Admin */
+#view-admin #login-screen{position:fixed;inset:0;z-index:5000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,7,17,.94)}
+#view-admin .login-card{width:100%;max-width:390px;padding:26px 22px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+#view-admin #admin-content{display:none}
+.stat-strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.stat-box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}.stat-box .lbl{font-size:10px;color:var(--dim);font-weight:800}.stat-box .val{font:900 19px JetBrains Mono,monospace;color:var(--cyan);margin-top:3px}
+#view-admin .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+.eng-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#view-admin .scroll{max-height:320px;overflow-y:auto}
+#view-admin .row{padding:10px 12px;border-radius:10px;background:#070c1b;border:1px solid var(--line);margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.adm-acts{display:flex;gap:6px;flex-wrap:wrap}
+.adm-sm,.adm-chip-btn{padding:6px 10px;border-radius:8px;font-size:11px;font-weight:750;background:#101b36;border:1px solid var(--line);color:#e2e8f0;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.adm-sm.danger,.adm-chip-btn.danger{color:#fda4af;border-color:rgba(251,113,133,.35);background:rgba(251,113,133,.1)}
+.adm-chip-btn.active{background:var(--grad);color:#fff;border:0}
+.adm-bulk-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.adm-log-row{font:500 11px JetBrains Mono,monospace;padding:5px 8px;border-bottom:1px solid rgba(255,255,255,.05)}.adm-log-row.success{color:var(--mint)}.adm-log-row.error{color:var(--red)}.adm-log-row.warning{color:var(--amber)}
+.dev-footer{margin-top:18px;padding:12px;border-radius:12px;background:#0a1124;border:1px solid var(--line);text-align:center;font-size:11px;color:var(--dim)}
+
+@media(max-width:860px){.stat-strip{grid-template-columns:repeat(3,1fr)}#view-indexer .grid{grid-template-columns:repeat(2,1fr)}#view-indexer .content,#view-admin .grid{grid-template-columns:1fr}}
+@media(max-width:640px){
+  .form-grid-3,.gs-kpis,.sq-bots,.eng-grid{grid-template-columns:1fr}
+  .gs-kpis{grid-template-columns:repeat(2,1fr)}
+  .sq-stats{grid-template-columns:repeat(3,1fr)}
+  .sq-btns{grid-template-columns:1fr 1fr}.sq-btn.del{grid-column:1/-1}
+  .tb-nav-chip span{display:none}.stat-strip{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<!-- 1. LOGIN / REGISTER -->
+<section id="view-login" class="view-screen">
+    <div class="login-corner-bar">
+        <button type="button" class="corner-btn" onclick="openView('indexer')"><i class="fa-solid fa-satellite-dish"></i> Live Indexer</button>
+        <button type="button" class="corner-btn adm" onclick="openView('admin')"><i class="fa-solid fa-shield-halved"></i> Admin</button>
+    </div>
+    <div class="card">
+        <div class="logo-row">
+            <div class="logo-badge"><img src="/assets/guild-emblem.png?v=3" alt="" onerror="this.style.display='none'"><span>MS</span></div>
+            <div><div class="brand-name">OB56 ARIYAN GLORY BOT</div><div class="brand-sub">Simple Guild Glory Panel • Dev ARIYAN</div></div>
+        </div>
+        <div class="tabs">
+            <button type="button" class="tab active" onclick="switchAuthTab('login',this)">Login</button>
+            <button type="button" class="tab" onclick="switchAuthTab('register',this)">Sign Up</button>
+        </div>
+        <form onsubmit="submitAuthForm(event)">
+            <div class="field"><i class="fa-solid fa-user"></i><input id="lg-username" type="text" placeholder="Username" autocomplete="off" required></div>
+            <div class="field"><i class="fa-solid fa-lock"></i><input id="lg-password" type="password" placeholder="Password" autocomplete="off" required></div>
+            <div class="field" id="lg-confirm-field"><i class="fa-solid fa-lock"></i><input id="lg-confirm" type="password" placeholder="Confirm Password" autocomplete="off"></div>
+            <div id="lg-err-msg"></div>
+            <button type="submit" id="lg-submit-btn">Sign In</button>
+        </form>
+        <div class="foot">© Dev ARIYAN • OB56 ARIYAN GLORY BOT</div>
+    </div>
+</section>
+
+<!-- 2. SIMPLE USER DASHBOARD -->
+<section id="view-dashboard" class="view-screen">
+    <div class="topbar">
+        <div class="tb-left">
+            <div class="logo-badge"><img src="/assets/guild-emblem.png?v=3" alt="" onerror="this.style.display='none'"><span>MS</span></div>
+            <div class="tb-brand">OB56 ARIYAN GLORY BOT</div>
+        </div>
+        <div class="tb-right">
+            <button type="button" class="tb-nav-chip" onclick="openView('indexer')"><i class="fa-solid fa-satellite-dish"></i><span>Live Stats</span></button>
+            <button type="button" class="tb-nav-chip" onclick="openView('admin')"><i class="fa-solid fa-shield-halved"></i><span>Admin</span></button>
+            <div class="tb-pill"><i class="fa-solid fa-coins"></i><span id="credits-value">0</span> Credits</div>
+            <button type="button" class="tb-avatar" id="tb-avatar" onclick="toggleAvatarMenu()">A</button>
+        </div>
+    </div>
+    <div class="avatar-menu" id="avatar-menu">
+        <div style="padding:8px 12px;font-size:11px;color:var(--cyan);font-weight:800" id="avatar-uname">@user</div>
+        <button type="button" onclick="switchTab('account', document.querySelector('#view-dashboard [data-tab=&quot;account&quot;]')); closeAvatarMenu();"><i class="fa-solid fa-gear"></i>Account Settings</button>
+        <button type="button" onclick="openView('indexer'); closeAvatarMenu();"><i class="fa-solid fa-satellite-dish"></i>Live Indexer</button>
+        <button type="button" onclick="openView('admin'); closeAvatarMenu();"><i class="fa-solid fa-shield-halved"></i>Admin Panel</button>
+        <button type="button" class="danger" onclick="logout('login')"><i class="fa-solid fa-right-from-bracket"></i>Logout</button>
+    </div>
+
+    <div class="shell">
+        <div class="tab-page active" id="page-home">
+<div class="bb-sub">1 Credit = 1 Bot • Contact Dev ARIYAN</div></div>
+                <i class="fa-solid fa-chevron-right" style="color:var(--cyan)"></i>
+            </div>
+
+            <div class="card">
+                <div class="card-head"><div class="card-title"><i class="fa-solid fa-rocket"></i>Start Guild Glory Bots</div></div>
+                <div class="form-grid-3">
+                    <div class="field"><label>Server / Region</label>
+                        <select id="g-region"><option value="BD">BD - Bangladesh</option><option value="IND">IND - India</option><option value="ID">ID - Indonesia</option><option value="ME">ME - Middle East</option><option value="PK">PK - Pakistan</option><option value="VN">VN - Vietnam</option><option value="TH">TH - Thailand</option><option value="BR">BR - Brazil</option><option value="NA">NA - North America</option></select>
+                    </div>
+                    <div class="field"><label>Guild (Clan) ID</label><input id="g-clan" type="text" placeholder="Example: 3101807266" inputmode="numeric"></div>
+                    <div class="field"><label>How Many Bots</label>
+                        <select id="g-count"><option value="1">1 Bot</option><option value="2">2 Bots</option><option value="3">3 Bots</option><option value="4" selected>4 Bots (Full Squad)</option></select>
+                    </div>
+                </div>
+                <div class="launch-footer">
+                    <span>Bots automatically join the guild &amp; play BR matches together.</span>
+                    <span class="lf-cost">Cost: <span id="g-cost">4 credits</span></span>
+                </div>
+                <button type="button" class="launch-btn" id="launch-btn" onclick="launchGroup()"><i class="fa-solid fa-bolt"></i><span id="launch-text">Launch Guild</span></button>
+            </div>
+
+            <div class="card">
+                <div class="card-head">
+                    <div class="card-title"><i class="fa-solid fa-users"></i>My Active Guilds (<span id="groups-count">0</span>)</div>
+                    <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:var(--dim)">
+                        <span id="last-updated">0s ago</span>
+                        <button type="button" class="btn small" onclick="manualRefresh()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                    </div>
+                </div>
+                <div class="squad-toolbar" id="squad-toolbar" style="display:none">
+                    <div class="sq-filters" id="sq-filters">
+                        <button type="button" class="sq-chip active" data-sf="all" onclick="setSquadFilter('all',this)">All</button>
+                        <button type="button" class="sq-chip" data-sf="match" onclick="setSquadFilter('match',this)">In Match</button>
+                        <button type="button" class="sq-chip" data-sf="search" onclick="setSquadFilter('search',this)">Searching</button>
+                        <button type="button" class="sq-chip" data-sf="paused" onclick="setSquadFilter('paused',this)">Paused</button>
+                    </div>
+                    <div class="sq-tools">
+                        <input class="sq-search" id="sq-search" type="search" placeholder="Search guild or bot..." oninput="applySquadFilter()">
+                        <button type="button" class="btn small" id="sq-pause-all" onclick="togglePauseAllUser()"><i class="fa-solid fa-pause"></i><span>Pause All</span></button>
+                    </div>
+                </div>
+                <div id="groups-list"><div class="empty-groups">No guilds running yet. Enter your Guild ID above to start!</div></div>
+            </div>
+        </div>
+
+        <div class="tab-page" id="page-coupons">
+            <div class="card"><div class="card-head"><div class="card-title"><i class="fa-solid fa-ticket"></i>Redeem Coupon Code</div></div>
+                <div class="field"><label>Coupon Code</label><input id="coupon-input" type="text" placeholder="ARIYAN-XXXXXXXX" style="text-transform:uppercase"></div>
+                <button type="button" class="launch-btn" onclick="redeemCoupon()"><i class="fa-solid fa-check"></i> Redeem Code</button><div id="redeem-msg" class="msg"></div>
+            </div>
+        </div>
+
+        <div class="tab-page" id="page-history">
+            <div class="card"><div class="card-head"><div class="card-title"><i class="fa-solid fa-clock-rotate-left"></i>Launch History</div></div>
+                <div id="history-list"><div class="empty-groups">No history yet</div></div>
+            </div>
+        </div>
+
+        <div class="tab-page" id="page-account">
+            <div class="card"><div class="card-head"><div class="card-title"><i class="fa-solid fa-user"></i>My Account</div></div>
+                <div class="tx-row"><div><div class="tx-title" id="acc-username">username</div><div class="tx-time">Active Account</div></div></div>
+                <div class="tx-row"><div><div class="tx-title">Credits Balance</div><div class="tx-time">1 credit = 1 bot</div></div><div class="tx-amt" id="acc-credits">0</div></div>
+            </div>
+            <div class="card"><div class="card-head"><div class="card-title"><i class="fa-solid fa-lock"></i>Change Password</div></div>
+                <div class="field"><label>Current Password</label><input id="pw-old" type="password"></div>
+                <div class="field"><label>New Password (min 4)</label><input id="pw-new" type="password"></div>
+                <div class="field"><label>Confirm New Password</label><input id="pw-confirm" type="password"></div>
+                <button type="button" class="launch-btn" onclick="changePassword()"><i class="fa-solid fa-key"></i> Update Password</button><div id="pw-msg" class="msg"></div>
+            </div>
+        </div>
+        <div class="dev-footer"><b>OB56 ARIYAN GLORY BOT</b> • Developed by <b>ARIYAN (Dev ARIYAN)</b></div>
+    </div>
+
+    <nav class="nav">
+        <button type="button" class="nav-btn active" data-tab="home" onclick="switchTab('home',this)"><i class="fa-solid fa-house"></i>Home</button>
+        <button type="button" class="nav-btn" data-tab="coupons" onclick="switchTab('coupons',this)"><i class="fa-solid fa-ticket"></i>Coupons</button>
+        <button type="button" class="nav-btn" data-tab="history" onclick="switchTab('history',this)"><i class="fa-solid fa-clock-rotate-left"></i>History</button>
+        <button type="button" class="nav-btn" data-tab="account" onclick="switchTab('account',this)"><i class="fa-solid fa-user-gear"></i>Account</button>
+    </nav>
+</section>
+
+<!-- 3. LIVE INDEXER -->
+<section id="view-indexer" class="view-screen">
+    <div class="wrap">
+        <div class="card-head" style="border-bottom:1px solid var(--line);padding-bottom:14px">
+            <div class="tb-left"><div class="logo-badge"><span>MS</span></div><div><div class="tb-brand">LIVE TELEMETRY &amp; INDEXER</div><div style="font-size:11px;color:var(--dim)">Real-time Guild Glory &amp; Bot Logs</div></div></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="btn" onclick="openUserOrLogin()"><i class="fa-solid fa-house"></i> Dashboard</button>
+                <button type="button" class="btn" onclick="openView('admin')"><i class="fa-solid fa-shield-halved"></i> Admin</button>
+                <button type="button" class="btn" id="pause-all"><i class="fa-solid fa-pause"></i> Pause all</button>
+                <button type="button" class="btn" id="refresh"><i class="fa-solid fa-rotate"></i> <span id="refresh-label">Refresh</span></button>
+                <button type="button" class="btn primary" id="add-account"><i class="fa-solid fa-plus"></i> Add Bot</button>
+            </div>
+        </div>
+        <section class="grid">
+            <article class="stat"><div class="label">Online / Total Bots</div><div class="value" id="s-accounts">—</div><div class="hint" id="s-online-hint">Loading…</div></article>
+            <article class="stat"><div class="label">Matches Done</div><div class="value" style="color:var(--mint)" id="s-matches">—</div><div class="hint" id="s-started-hint">Started: 0</div></article>
+            <article class="stat"><div class="label">Active UDP Matches</div><div class="value" id="s-active">—</div><div class="hint">Running in parallel</div></article>
+            <article class="stat"><div class="label">Real Weekly / Bot Glory</div><div class="value" style="color:var(--amber)" id="s-exp">—</div><div class="hint" id="s-rate">Loading…</div></article>
+        </section>
+        <div class="panel" style="margin-bottom:14px"><div class="panel-head"><h2><i class="fa-solid fa-trophy"></i> Live Guilds (<span id="g-count-lbl">0</span>)</h2></div><div class="guild-indexer-list" id="guild-indexer-list"><div class="empty-groups">No guilds yet</div></div></div>
+        <main class="content">
+            <section class="panel"><div class="panel-head"><h2><i class="fa-solid fa-robot"></i> Bot Accounts</h2><div class="filters"><button type="button" class="ftab active" data-filter="all">All</button><button type="button" class="ftab" data-filter="match">In Match</button><button type="button" class="ftab" data-filter="search">Searching</button><button type="button" class="ftab" data-filter="paused">Paused</button><input class="search" id="search" placeholder="Search name/UID/guild"></div></div><div class="account-list" id="accounts"></div></section>
+            <section class="panel"><div class="panel-head"><h2><i class="fa-solid fa-terminal"></i> Live Logs</h2><div class="filters"><button type="button" class="ftab active" data-lfilter="all">All</button><button type="button" class="ftab" data-lfilter="success">OK</button><button type="button" class="ftab" data-lfilter="warning">Warn</button><button type="button" class="ftab" data-lfilter="error">Err</button><input class="search" id="log-search" style="width:120px" placeholder="Filter"><button type="button" class="btn small" id="clear-logs">Clear</button></div></div><div class="logs" id="logs"></div></section>
+        </main>
+    </div>
+    <div class="overlay" id="overlay"><form class="dialog" id="account-form"><h3 style="margin-bottom:12px">Add Bot Account</h3><div class="field"><label>Account UID</label><input id="idx-uid" required></div><div class="field"><label>Password</label><input id="idx-password" type="password" required></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn" type="button" id="cancel">Cancel</button><button class="btn primary" type="submit">Add</button></div></form></div>
+    <div class="overlay" id="confirm-overlay"><div class="dialog"><h3 style="margin-bottom:10px">Confirm Remove</h3><div id="confirm-msg" style="font-size:12.5px;color:var(--dim)"></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><button class="btn" type="button" id="confirm-no">Cancel</button><button class="btn danger" type="button" id="confirm-yes">Remove</button></div></div></div>
+</section>
+
+<!-- 4. ADMIN PANEL -->
+<section id="view-admin" class="view-screen">
+    <div id="login-screen">
+        <div class="login-card">
+            <div class="logo-row"><div class="logo-badge"><span>MS</span></div><div><div class="brand-name">ADMIN / OWNER</div><div class="brand-sub">OB56 ARIYAN GLORY BOT</div></div></div>
+            <form onsubmit="admSubmitPw(event)">
+                <div class="field"><label>Password</label><div style="position:relative"><input id="pw" type="password" placeholder="Owner / Admin Password" required style="padding-right:40px"><button id="pw-toggle" type="button" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--dim);cursor:pointer"><i class="fa-solid fa-eye"></i></button></div></div>
+                <div id="lg-err" style="min-height:16px;color:#fda4af;font-size:12px;margin-bottom:8px"></div>
+                <button class="launch-btn" id="admin-login-btn" type="submit">Unlock Panel</button>
+                <button class="btn" type="button" style="width:100%;justify-content:center;margin-top:8px" onclick="openUserOrLogin()">Back</button>
+            </form>
+        </div>
+    </div>
+    <div id="admin-content">
+        <div class="shell">
+            <div class="topbar" style="border-radius:12px;margin-bottom:14px">
+                <div class="tb-left"><div class="logo-badge"><span>MS</span></div><div><div class="tb-brand">ADMIN CONTROL <span id="adm-role-badge" style="font-size:10px;color:var(--cyan)"></span></div></div></div>
+                <div style="display:flex;gap:8px"><button type="button" class="btn" onclick="openView('dashboard')">Dashboard</button><button type="button" class="btn" onclick="openView('indexer')">Indexer</button><button type="button" class="btn" id="refresh-admin" onclick="admManualRefresh()">Refresh</button><button type="button" class="btn danger" onclick="logout('login')">Exit</button></div>
+            </div>
+            <div class="adm-bulk-bar">
+                <button class="adm-chip-btn" type="button" onclick="admBulkAction('sync_guilds')"><i class="fa-solid fa-arrows-rotate"></i> Sync All Guilds</button>
+                <button class="adm-chip-btn" type="button" onclick="admBulkAction('resume_all')"><i class="fa-solid fa-play"></i> Resume All</button>
+                <button class="adm-chip-btn" type="button" onclick="admBulkAction('pause_all')"><i class="fa-solid fa-pause"></i> Pause All</button>
+                <button class="adm-chip-btn" type="button" onclick="admBulkAction('restart_all')"><i class="fa-solid fa-rotate"></i> Restart All Squads</button>
+                <button class="adm-chip-btn danger" type="button" onclick="admBulkAction('clear_logs')"><i class="fa-solid fa-broom"></i> Clear Logs</button>
+            </div>
+            <div class="stat-strip">
+                <div class="stat-box"><div class="lbl">Users</div><div class="val" id="st-users">0</div></div>
+                <div class="stat-box"><div class="lbl">Credits</div><div class="val" id="st-credits">0</div></div>
+                <div class="stat-box"><div class="lbl">Bots Online</div><div class="val" id="st-bots">0</div></div>
+                <div class="stat-box"><div class="lbl">Live Matches</div><div class="val" id="st-matches">0</div></div>
+                <div class="stat-box"><div class="lbl">Live Glory</div><div class="val" id="st-glory">0</div></div>
+                <div class="stat-box"><div class="lbl">Coupons</div><div class="val" id="st-coupons">0</div></div>
+            </div>
+            <div class="card"><div class="card-head"><div class="card-title"><i class="fa-solid fa-server"></i> Live Squads (<span id="adm-sq-cnt">0</span>)</div></div><div class="scroll" id="squads-box"></div></div>
+            <div class="grid">
+                <div class="card"><div class="card-head"><div class="card-title"><i class="fa-solid fa-sliders"></i> Engine Settings</div></div><div class="eng-grid"><div class="field"><label>Max Parallel (0=Unlim)</label><input id="eng-conc" type="number" min="0" max="100" value="8"></div><div class="field"><label>Idle Timeout (sec)</label><input id="eng-idle" type="number" min="15" max="300" value="45"></div><div class="field"><label>Search Timeout (sec)</label><input id="eng-search" type="number" min="15" max="180" value="45"></div><div class="field"><label>Token Cache TTL (sec)</label><input id="eng-ttl" type="number" min="300" max="43200" value="18000"></div><div class="field"><label>New Match Delay (sec)</label><input id="eng-delay" type="number" min="0" max="60" step="0.05" value="0.05"></div><div class="field"><label>Fast Leave (0=Natural)</label><input id="eng-fastleave" type="number" min="0" max="600" step="5" value="0"></div></div><button type="button" class="btn primary" style="width:100%;justify-content:center" onclick="admSaveEngineSettings()">Save Settings</button><div id="eng-msg" class="msg"></div></div>
+                <div class="card"><div class="card-head"><div class="card-title"><i class="fa-solid fa-ticket"></i> Coupons &amp; Credits</div></div><div class="eng-grid"><div class="field"><label>Coupon Credits</label><input id="cp-credits" type="number" min="1" value="4"></div><div class="field"><label>Qty (1-20)</label><input id="cp-count" type="number" min="1" max="20" value="1"></div></div><button type="button" class="btn btn-violet" style="width:100%;justify-content:center;margin-bottom:10px" onclick="admCreateCoupon()">Create Coupon(s)</button><div id="cp-msg" class="msg"></div><div class="eng-grid" style="margin-top:8px"><div class="field"><label>Username</label><input id="ac-user" placeholder="username"></div><div class="field"><label>Add Credits</label><input id="ac-amt" type="number" value="10"></div></div><button type="button" class="btn primary" style="width:100%;justify-content:center" onclick="admAddCredits()">Add Credits</button><div id="ac-msg" class="msg"></div></div>
+                <div class="card"><div class="card-head"><div class="card-title"><i class="fa-solid fa-bullhorn"></i> Post Notice</div></div><div class="field"><label>Title</label><input id="nt-title"></div><div class="field"><label>Message</label><textarea id="nt-msg" style="min-height:60px"></textarea></div><button type="button" class="btn btn-violet" style="width:100%;justify-content:center" onclick="admCreateNotice()">Post Notice</button><div id="nt-resp" class="msg"></div><div class="scroll" id="notices-box" style="margin-top:10px;max-height:140px"></div></div>
+                <div class="card"><div class="card-head"><div class="card-title"><i class="fa-solid fa-terminal"></i> Live Logs</div><div><button class="adm-chip-btn active" data-lf="all" onclick="admSetLogFilter('all',this)">All</button> <button class="adm-chip-btn" data-lf="error" onclick="admSetLogFilter('error',this)">Errors</button></div></div><div class="scroll" id="logs-box"></div></div>
+            </div>
+            <div class="card" style="margin-top:14px"><div class="card-head"><div class="card-title"><i class="fa-solid fa-ticket"></i> Coupons List</div><div><button class="adm-chip-btn active" data-cf="all" onclick="admSetCouponFilter('all',this)">All</button> <button class="adm-chip-btn" data-cf="unused" onclick="admSetCouponFilter('unused',this)">Unused</button> <button class="adm-chip-btn danger" onclick="admClearUsedCoupons()">Clear Used</button></div></div><div class="scroll" id="coupons-box"></div></div>
+            <div class="card"><div class="card-head"><div class="card-title"><i class="fa-solid fa-users"></i> Users</div><div style="display:flex;gap:8px"><input id="admin-search" class="search" placeholder="Search..."><button class="adm-chip-btn" type="button" onclick="admToggleCreateUserBox()">+ New User</button></div></div><div id="create-user-box" style="display:none;margin-bottom:10px"><div class="eng-grid"><input id="nu-name" class="search" placeholder="Username"><input id="nu-pw" class="search" placeholder="Password"><input id="nu-cr" class="search" type="number" value="4"><button class="btn primary" type="button" onclick="admCreateUser()">Create</button></div></div><div class="scroll" id="users-box"></div></div>
+            <div class="card"><div class="card-head"><div class="card-title"><i class="fa-solid fa-clock-rotate-left"></i> History</div></div><div class="scroll" id="history-box"></div></div>
+        </div>
+    </div>
+    <div id="adm-pop-bg" style="position:fixed;inset:0;z-index:9500;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(3,5,14,.84)"><div style="width:min(380px,100%);padding:20px;border-radius:15px;background:var(--card);border:1px solid var(--line)"><h3 id="adm-pop-tt" style="margin-bottom:8px">Confirm</h3><div id="adm-pop-msg" style="font-size:12.5px;color:var(--dim);margin-bottom:12px"></div><input id="adm-pop-input" style="display:none;width:100%;height:38px;padding:0 10px;border-radius:8px;background:#070c1b;border:1px solid var(--line);color:#fff;margin-bottom:12px"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button type="button" id="adm-pop-no" class="ARIYAN-pop-btn cancel">Cancel</button><button type="button" id="adm-pop-yes" class="ARIYAN-pop-btn ok danger">Confirm</button></div></div></div>
+</section>
+
+<!-- MODALS -->
+<div class="modal-bg" id="squad-modal"><div class="modal"><div class="modal-head"><h3><i class="fa-solid fa-users"></i> Bot Accounts Info</h3><button type="button" class="modal-close" onclick="closeSquadModal()"><i class="fa-solid fa-xmark"></i></button></div><div id="squad-body"></div><div class="squad-download" id="squad-download" hidden><button class="squad-download-btn" type="button" onclick="downloadSquadInfo()"><i class="fa-solid fa-file-arrow-down"></i> Download .TXT</button></div></div></div>
+<div class="notice-modal-bg" id="notice-bg"><div class="notice-modal"><button type="button" class="notice-x" onclick="closeNotice()"><i class="fa-solid fa-xmark"></i></button><h3 id="notice-title" style="text-align:center;margin-bottom:10px">Notice</h3><div id="notice-msg" style="text-align:center;font-size:13px;color:var(--dim);margin-bottom:16px"></div><button type="button" class="notice-btn" onclick="closeNotice()">OK, Got It</button></div></div>
+<div class="modal-bg" id="details-modal"><div class="modal"><div class="modal-head"><h3><i class="fa-solid fa-circle-info"></i> Squad Details</h3><button type="button" class="modal-close" onclick="closeDetailsModal()"><i class="fa-solid fa-xmark"></i></button></div><div id="details-body"></div></div></div>
+<div class="ARIYAN-pop-bg" id="ARIYAN-confirm-bg"><div class="ARIYAN-pop-card"><h3 id="ARIYAN-pop-tt" style="margin-bottom:8px">Confirm</h3><div id="ARIYAN-pop-meta" style="display:none;font-size:11px;color:var(--cyan);margin-bottom:6px"></div><div id="ARIYAN-pop-msg" style="font-size:12.5px;color:var(--dim)"></div><div class="ARIYAN-pop-acts"><button type="button" class="ARIYAN-pop-btn cancel" id="ARIYAN-pop-cancel">Cancel</button><button type="button" class="ARIYAN-pop-btn ok" id="ARIYAN-pop-ok">Confirm</button></div></div></div>
+<div class="premium-load" id="premium-load"><div class="launch-modal-box"><div class="modal-head"><h3><i class="fa-solid fa-bolt"></i> Creating Squad...</h3><button class="lm-x" type="button" onclick="closeLaunchModal()"><i class="fa-solid fa-xmark"></i></button></div><div class="lm-info"><div class="lm-row"><span>Region</span><b id="lm-region">BD</b></div><div class="lm-row"><span>Guild ID</span><b id="lm-clan">—</b></div><div class="lm-row"><span>Cost</span><b id="lm-cost" style="color:var(--cyan)">4 credits</b></div><div class="lm-row"><span>Progress</span><b id="lm-gen-count">0 / 4</b></div><div class="lm-row"><span>Time</span><b id="lm-elapsed">0:00</b></div></div><div class="lm-bar"><i id="lm-bar-fill"></i></div><div class="lm-live-line"><span class="lm-spin-sm"></span><span id="lm-live-msg">Starting...</span></div><button class="lm-foot-btn" type="button" id="lm-foot-btn" disabled>Please Wait...</button></div></div>
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<script>
+let activeView="login", adminUnlocked=false, _touchScrollUntil=0;
+let me={username:"",credits:0,guilds:[],is_admin:false,is_owner:false,role:"user"};
+window.addEventListener("touchmove",()=>{_touchScrollUntil=Date.now()+900},{passive:true});
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const escAttr=s=>esc(s);
+const patchHtml=(el,h)=>{if(el&&el._lh!==h){el._lh=h;el.innerHTML=h}};
+async function apiJson(u,o={}){const r=await fetch(u,o);let d;try{d=await r.json()}catch{throw Error("Server error")}if(!r.ok)throw Error(d.error||"Failed");return d}
+
+async function copyText(val,label="Value"){
+    let ok=false;try{if(navigator.clipboard){await navigator.clipboard.writeText(val);ok=true}}catch(_){}
+    if(!ok){const ta=document.createElement("textarea");ta.value=val;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{ok=document.execCommand("copy")}catch(_){}ta.remove()}
+    toast(ok?`${label} copied`:"Copy failed",ok?"success":"error");
+}
+function toast(msg,type="info"){const w=$("toast-wrap"),t=document.createElement("div");t.className="toast "+type;t.innerText=msg;w.appendChild(t);setTimeout(()=>{t.style.opacity="0";setTimeout(()=>t.remove(),250)},3000)}
+
+function openView(name){
+    activeView=name;document.querySelectorAll(".view-screen").forEach(v=>v.classList.remove("active"));
+    const el=$("view-"+name);if(el)el.classList.add("active");window.scrollTo(0,0);
+    if(name==="dashboard")loadMe(true).then(ok=>{if(ok){loadBots();checkNotices()}});
+    else if(name==="indexer")idxLoad();
+    else if(name==="admin")admCheckSession();
+}
+async function openUserOrLogin(){try{const d=await(await fetch("/api/auth/me")).json();if(d.ok){openView("dashboard");return}}catch(_){}openView("login")}
+async function logout(target="login"){try{await fetch("/api/auth/logout",{method:"POST"})}catch(_){}me={username:"",credits:0,guilds:[],is_admin:false};adminUnlocked=false;$("login-screen").style.display="flex";$("admin-content").style.display="none";if($("pw"))$("pw").value="";openView(target)}
+
+/* LOGIN */
+let authMode="login";
+function switchAuthTab(m,btn){authMode=m;document.querySelectorAll("#view-login .tab").forEach(t=>t.classList.remove("active"));if(btn)btn.classList.add("active");$("lg-submit-btn").innerText=m==="login"?"Sign In":"Create Account";$("lg-confirm-field").style.display=m==="register"?"block":"none";$("lg-err-msg").innerText=""}
+async function submitAuthForm(e){
+    e.preventDefault();const username=$("lg-username").value.trim(),password=$("lg-password").value,err=$("lg-err-msg");err.innerText="";
+    if(authMode==="register"&&password!==$("lg-confirm").value){err.innerText="Password does not match!";return}
+    try{
+        const d=await(await fetch("/api/auth/"+authMode,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username,password})})).json();
+        if(d.ok){if(authMode==="register"){const d2=await(await fetch("/api/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username,password})})).json();if(d2.ok){openView("dashboard");return}}else{openView("dashboard");return}}
+        err.innerText=d.error||"Failed";
+    }catch(_){err.innerText="Network error"}
+}
+
+/* DASHBOARD */
+let lastBotFetch=0,currentClans=[],currentSquadExport=null,dismissedNotices=new Set(),_loadingBots=false,_squadFilter="all",_lastStatsData=null,_lastLogs=[];
+function switchTab(name,btn){
+    document.querySelectorAll("#view-dashboard .nav-btn").forEach(b=>b.classList.remove("active"));if(btn)btn.classList.add("active");
+    document.querySelectorAll("#view-dashboard .tab-page").forEach(p=>p.classList.remove("active"));const pg=$("page-"+name);if(pg)pg.classList.add("active");
+    if(name==="history")loadHistory();if(name==="account")loadMe(false);
+}
+async function loadMe(redir=false){
+    try{
+        const d=await(await fetch("/api/auth/me")).json();if(!d.ok){if(redir)openView("login");return false}
+        me=d;$("credits-value").innerText=d.credits;$("tb-avatar").innerText=(d.username||"A").replace(/^__/,"")[0].toUpperCase();
+        $("acc-username").innerText=d.username;$("acc-credits").innerText=d.credits;$("avatar-uname").innerText="@"+d.username;
+        updateLaunchButton();return true;
+    }catch(_){if(redir)openView("login");return false}
+}
+function updateLaunchButton(){
+    const count=parseInt($("g-count").value,10)||1;$("g-cost").innerText=count+" credit"+(count>1?"s":"");
+    const btn=$("launch-btn"),txt=$("launch-text");if(btn.dataset.loading==="true")return;
+    if(me.credits>=count){btn.disabled=false;btn.classList.remove("insufficient");txt.innerText="Launch Guild"}
+    else{btn.disabled=true;btn.classList.add("insufficient");txt.innerText=`Not Enough Credits (Need ${count})`}
+}
+function setSquadFilter(mode,btn){_squadFilter=mode||"all";document.querySelectorAll("#sq-filters .sq-chip").forEach(c=>c.classList.remove("active"));if(btn)btn.classList.add("active");applySquadFilter()}
+function applySquadFilter(){renderGroups(currentClans,_lastLogs,_lastStatsData||{})}
+
+async function loadBots(){
+    if(_loadingBots)return;_loadingBots=true;
+    try{
+        const [d,td]=await Promise.all([apiJson("/api/stats"),apiJson("/api/teams")]);
+        _lastStatsData=d;_lastLogs=d.logs||[];lastBotFetch=Date.now();
+        const teams=(td.ok&&td.teams)?td.teams:[];
+        const myGuildIds=new Set((me.guilds||[]).map(g=>String(g.guild_id||g.clan_id||"")));
+        let myTeams=me.is_admin?teams:teams.filter(t=>myGuildIds.has(String(t.clan_id||t.group_id||"")));
+        if(!me.is_admin&&myTeams.length===0&&myGuildIds.size===0&&teams.length>0)myTeams=teams;
+        window.maxConcurrentMatches=Number(d.max_concurrent_matches||0);
+        currentClans=myTeams;
+        $("squad-toolbar").style.display=myTeams.length>0?"flex":"none";
+        if(myTeams.length>0){
+            const allP=myTeams.every(t=>(t.bots_live||[]).length>0&&(t.bots_live||[]).every(b=>b.is_paused||String(b.status||"").toUpperCase()==="PAUSED"));
+            $("sq-pause-all").innerHTML=allP?'<i class="fa-solid fa-play"></i><span>Resume All</span>':'<i class="fa-solid fa-pause"></i><span>Pause All</span>';
+        }
+        renderGroups(myTeams,_lastLogs,d);
+    }catch(_){}finally{_loadingBots=false}
+}
+
+function renderGroups(teams,logs,statsData){
+    const box=$("groups-list");$("groups-count").innerText=teams.length;
+    const q=($("sq-search")?.value||"").trim().toLowerCase();
+    const filtered=(teams||[]).filter(t=>{
+        const bots=t.bots_live||[],am=Number(t.active_matches||0);
+        const allP=bots.length>0&&bots.every(b=>b.is_paused||String(b.status||"").toUpperCase()==="PAUSED");
+        if(_squadFilter==="match"&&!(am>0||bots.some(b=>String(b.status||"").toUpperCase().includes("IN_MATCH"))))return false;
+        if(_squadFilter==="search"&&!bots.some(b=>String(b.status||"").toUpperCase().includes("SEARCH")))return false;
+        if(_squadFilter==="paused"&&!allP)return false;
+        if(q&&!`${t.group_id||""} ${t.clan_id||""} ${t.clan_name||""} ${bots.map(b=>b.nickname+" "+b.uid).join(" ")}`.toLowerCase().includes(q))return false;
+        return true;
+    });
+    if(!teams.length){patchHtml(box,'<div class="empty-groups">No guilds running yet. Enter your Guild ID above to start!</div>');return}
+    if(!filtered.length){patchHtml(box,'<div class="empty-groups">No squads match this filter.</div>');return}
+
+    const byClan=new Map();
+    filtered.forEach(t=>{const cid=String(t.clan_id||t.guild_id||"default");if(!byClan.has(cid))byClan.set(cid,[]);byClan.get(cid).push(t)});
+
+    let html="";
+    byClan.forEach((clanTeams,cid)=>{
+        const first=clanTeams[0]||{}, sInfo=(statsData&&statsData.clans&&statsData.clans[cid])||{}, tInfo=first.clan_info||{};
+        const cInfo=tInfo.sync_ok?Object.assign({},sInfo,tInfo):Object.assign({},tInfo,sInfo);
+        const clanName=cInfo.clan_name||first.clan_name||("Guild "+cid), region=String(cInfo.region||first.region||"BD").toUpperCase();
+        const lv=Number(cInfo.level||1), mem=Number(cInfo.member_count||0), cap=Number(cInfo.capacity||55);
+        const totG=Number(cInfo.total_glory||0), wkG=Number(cInfo.weekly_glory||0), wkGain=Number(cInfo.weekly_gained||0);
+        const synced=Boolean(cInfo.sync_ok);
+        const syncTime=(synced&&cInfo.updated_at)?new Date(Number(cInfo.updated_at)*1000).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"}):"Pending";
+
+        html+=`<div class="guild-summary-box">
+            <div class="gs-top">
+                <div><div class="gs-title">${esc(clanName)} <span style="font-size:12px;color:var(--cyan)">Lv.${lv}</span></div><div class="gs-sub">Guild ID: ${esc(cid)} · ${esc(region)} · Members: ${mem}/${cap}</div></div>
+                <span class="gs-sync-tag ${synced?"ok":"wait"}">${synced?`Live Synced (${syncTime})`:"Waiting for Guild Sync..."}</span>
+            </div>
+            <div class="gs-kpis">
+                <div class="gs-kpi"><div class="l">Live Weekly Glory</div><div class="v cyan">${synced?wkG.toLocaleString():"—"}</div></div>
+                <div class="gs-kpi"><div class="l">Session Glory Gain</div><div class="v mint">${synced?("+"+wkGain.toLocaleString()):"—"}</div></div>
+                <div class="gs-kpi"><div class="l">Total Guild Glory</div><div class="v">${synced?totG.toLocaleString():"—"}</div></div>
+                <div class="gs-kpi"><div class="l">Active Squads</div><div class="v amber">${clanTeams.length}</div></div>
+            </div>
+            <div class="gs-actions">
+                <button type="button" class="gs-btn" onclick="refreshClanLive('${escAttr(cid)}','${escAttr(region)}',this)"><i class="fa-solid fa-arrows-rotate"></i> Sync Guild Data</button>
+                <button type="button" class="gs-btn" onclick="resetClanBaseline('${escAttr(cid)}','${escAttr(region)}')"><i class="fa-solid fa-flag-checkered"></i> Reset Start Counter</button>
+            </div>
+        </div>`;
+
+        clanTeams.forEach(team=>{
+            const gid=String(team.group_id||cid), bots=team.bots_live||[], totalB=team.count||bots.length||0;
+            const onlineB=bots.filter(b=>!b.is_paused&&["ONLINE","IN_MATCH","SEARCHING","IN_TEAM","JOINING","CONNECTING"].some(k=>String(b.status||"").toUpperCase().includes(k))).length;
+            const inGuildCnt=bots.filter(b=>b.in_guild).length;
+            const allP=bots.length>0&&bots.every(b=>b.is_paused||String(b.status||"").toUpperCase()==="PAUSED");
+            const am=Number(team.active_matches||0), mp=Number(team.matches_played||0), sqG=Number(team.group_glory||0);
+            let bCls="ok",bTxt="ONLINE";
+            if(allP){bCls="warn";bTxt="PAUSED"}
+            else if(am>0){bCls="live";bTxt=`IN MATCH (${am} LIVE)`}
+            else if(bots.some(b=>String(b.status||"").toUpperCase().includes("SEARCH"))){bCls="ok";bTxt="SEARCHING MATCH"}
+            else if(onlineB===0){bCls="err";bTxt="RECONNECTING"}
+            else if(bots.some(b=>/CONNECT|TEAM|JOIN/.test(String(b.status||"").toUpperCase()))){bCls="warn";bTxt="PREPARING SQUAD"}
+
+            const idSet=[...new Set([...(team.uids||[]).map(String),...(team.account_ids||[]).map(String)])].filter(Boolean);
+            let lastLog="";
+            for(let i=(logs||[]).length-1;i>=0;i--){const m=String((logs[i]&&logs[i].message)||"");if(m&&(idSet.some(id=>m.includes(id))||m.includes(gid))){lastLog=`[${logs[i].time||""}] ${m}`;break}}
+
+            const botHtml=bots.map(b=>{
+                const st=String(b.status||"CONNECTING").toUpperCase();
+                let stCls="ok",stTxt="Online";
+                if(b.is_paused||st==="PAUSED"){stCls="warn";stTxt="Paused"}
+                else if(b.active_matches>0||st.includes("IN_MATCH")){stCls="live";stTxt=`In Match (${b.active_matches})`}
+                else if(st.includes("SEARCH")){stCls="ok";stTxt="Searching"}
+                else if(/CONNECT|TEAM|JOIN/.test(st)){stCls="warn";stTxt="Connecting"}
+                else if(/OFF|ERR/.test(st)){stCls="err";stTxt=st}
+                return `<div class="bot-row">
+                    <div class="bot-row-top"><span class="bot-row-name">${esc(b.nickname||b.uid)}</span><span class="bot-row-st ${stCls}">${esc(stTxt)}</span></div>
+                    <div class="bot-row-btm"><span class="${b.in_guild?"in-g":"not-g"}">${b.in_guild?"In Guild ✓":"Joining Guild..."}</span><span>${Number(b.clan_glory||0).toLocaleString()} G · ${Number(b.matches_played||0)} matches</span></div>
+                </div>`;
+            }).join("");
+
+            const sqKey=escAttr(gid);
+            html+=`<div class="squad-card" id="clan-${sqKey}">
+                <div class="sq-head">
+                    <div><span class="sq-name">Squad #${esc(gid)}</span><span class="sq-meta">${esc(region)} · ${onlineB}/${totalB} Online · ${inGuildCnt}/${totalB} In Guild</span></div>
+                    <span class="sq-badge ${bCls}">${esc(bTxt)}</span>
+                </div>
+                <div class="sq-stats">
+                    <div class="sq-stat"><div class="k">Bots In Guild</div><div class="v" style="color:${inGuildCnt===totalB?"var(--mint)":"var(--amber)"}">${inGuildCnt} / ${totalB}</div></div>
+                    <div class="sq-stat"><div class="k">Matches</div><div class="v" style="color:var(--cyan)">${am} Live · ${mp} Done</div></div>
+                    <div class="sq-stat"><div class="k">4-Bot Glory</div><div class="v" style="color:var(--amber)">${sqG.toLocaleString()} G</div></div>
+                </div>
+                <div class="sq-bots">${botHtml}</div>
+                ${lastLog?`<div class="sq-log">${esc(lastLog)}</div>`:""}
+                <div class="sq-btns">
+                    <button type="button" class="sq-btn" onclick="restartGuild('${sqKey}')"><i class="fa-solid fa-rotate"></i> Restart</button>
+                    <button type="button" class="sq-btn" onclick="togglePauseGuild('${sqKey}')"><i class="fa-solid ${allP?"fa-play":"fa-pause"}"></i> ${allP?"Resume":"Pause"}</button>
+                    <button type="button" class="sq-btn" onclick="showGuildDetails('${sqKey}')"><i class="fa-solid fa-list"></i> Details</button>
+                    <button type="button" class="sq-btn" onclick="showSquadInfo('${sqKey}','${escAttr(cid)}')"><i class="fa-solid fa-key"></i> Bot IDs</button>
+                    <button type="button" class="sq-btn del" onclick="deleteGuild('${sqKey}')"><i class="fa-solid fa-trash"></i> Delete</button>
+                </div>
+            </div>`;
+        });
+    });
+    patchHtml(box,html);
+}
+
+const _findSquad=id=>currentClans.find(t=>String(t.group_id||t.clan_id)===String(id))||currentClans.find(t=>String(t.clan_id)===String(id));
+
+async function refreshClanLive(clanId,region,btn){
+    if(btn){btn.disabled=true;btn.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> Syncing...'}
+    try{
+        const d=await(await fetch("/api/clan/info?clan_id="+encodeURIComponent(clanId)+"&region="+encodeURIComponent(region||"BD")+"&refresh=1")).json();
+        toast(d.sync_ok?"Guild data synced!":"Waiting for active bot token...",d.sync_ok?"success":"info");
+        await loadBots();
+    }catch(_){toast("Network error","error")}
+    finally{if(btn){btn.disabled=false;btn.innerHTML='<i class="fa-solid fa-arrows-rotate"></i> Sync Guild Data'}}
+}
+async function togglePauseAllUser(){
+    if(!currentClans.length)return;
+    const allP=currentClans.every(t=>(t.bots_live||[]).length&&(t.bots_live||[]).every(b=>b.is_paused||String(b.status||"").toUpperCase()==="PAUSED"));
+    for(const t of currentClans){const gid=String(t.group_id||t.clan_id||"");if(gid)try{await fetch("/api/team/action",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({group_id:gid,action:allP?"resume":"pause"})})}catch(_){}}
+    toast(allP?"Resumed all":"Paused all","info");setTimeout(loadBots,500);
+}
+async function resetClanBaseline(clanId,region){
+    if(!(await uiConfirm({title:"Reset Start Counter?",message:"Sets current guild glory as the starting point for Session Gain.",confirmText:"Reset"})))return;
+    const d=await(await fetch("/api/clan/reset_baseline",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({clan_id:clanId,region:region||"BD"})})).json();
+    if(d.ok){toast("Start counter reset!","success");loadBots()}else toast(d.error||"Failed","error");
+}
+let _confirmRes=null;
+function _closeUiConfirm(v){$("ARIYAN-confirm-bg").classList.remove("active");if(_confirmRes){const f=_confirmRes;_confirmRes=null;f(Boolean(v))}}
+function uiConfirm(o){
+    $("ARIYAN-pop-tt").innerText=o.title||"Confirm";$("ARIYAN-pop-msg").innerText=o.message||"";
+    $("ARIYAN-pop-ok").className="ARIYAN-pop-btn ok"+(o.danger?" danger":"");$("ARIYAN-pop-ok").innerText=o.confirmText||"Confirm";
+    $("ARIYAN-confirm-bg").classList.add("active");return new Promise(r=>{_confirmRes=r});
+}
+$("ARIYAN-pop-ok").onclick=()=>_closeUiConfirm(true);$("ARIYAN-pop-cancel").onclick=()=>_closeUiConfirm(false);
+
+async function restartGuild(gid){if(!(await uiConfirm({title:"Restart Squad #"+gid,message:"Reconnect all bots in this squad?",confirmText:"Restart"})))return;await fetch("/api/team/action",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({group_id:gid,action:"restart"})});toast("Restarting...","info");setTimeout(loadBots,1000)}
+async function togglePauseGuild(gid){await fetch("/api/team/action",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({group_id:gid,action:"toggle_pause"})});toast("Updated squad","info");setTimeout(loadBots,500)}
+async function deleteGuild(gid){if(!(await uiConfirm({title:"Delete Squad #"+gid,message:"Stop and remove all bots in this squad?",confirmText:"Delete",danger:true})))return;await fetch("/api/team/delete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({group_id:gid})});toast("Deleted","success");setTimeout(loadBots,600)}
+async function _botQuickAction(uid,act){await fetch(act==="pause"?"/api/account/pause":"/api/account/restart",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({uid})});toast("Done","info");setTimeout(loadBots,600)}
+
+function showGuildDetails(gid){
+    const team=_findSquad(gid);if(!team)return;const bots=team.bots_live||[],cInfo=team.clan_info||{};
+    $("details-body").innerHTML=`<div class="dtl-kpis"><div class="dtl-kpi"><div class="k">Guild</div><div class="v">${esc(cInfo.clan_name||team.clan_name)}</div><div class="s">ID ${esc(team.clan_id)} · ${esc(team.region)}</div></div><div class="dtl-kpi"><div class="k">Squad Glory</div><div class="v" style="color:var(--amber)">${Number(team.group_glory||0).toLocaleString()} G</div><div class="s">${Number(team.guild_members_matched||0)}/${bots.length} in guild</div></div></div><div class="dtl-bots">${bots.map(b=>`<div class="dtl-bot"><div><b>${esc(b.nickname)}</b> <span style="color:var(--cyan);font-size:11px">(${esc(b.status)})</span><div style="font-size:11px;color:var(--dim)">UID ${esc(b.uid)} · Lv.${b.level} · ${Number(b.clan_glory||0).toLocaleString()} G · ${b.in_guild?"In Guild ✓":"Not in guild"}</div></div><div style="display:flex;gap:5px"><button type="button" class="btn small" onclick="_botQuickAction('${escAttr(b.auth_uid||b.uid)}','pause')">${b.is_paused?"Resume":"Pause"}</button><button type="button" class="btn small primary" onclick="_botQuickAction('${escAttr(b.auth_uid||b.uid)}','restart')">Restart</button></div></div>`).join("")}</div>`;
+    $("details-modal").classList.add("active");
+}
+function closeDetailsModal(){$("details-modal").classList.remove("active")}
+
+async function showSquadInfo(gid,cid){
+    const d=await(await fetch("/api/user/squad_info?group_id="+encodeURIComponent(gid)+(cid?"&clan_id="+encodeURIComponent(cid):""))).json();
+    if(!d.ok){toast(d.error||"Failed","error");return}
+    currentSquadExport={clanId:String(gid||cid),bots:d.bots||[]};$("squad-download").hidden=!currentSquadExport.bots.length;
+    $("squad-body").innerHTML=!currentSquadExport.bots.length?'<div class="empty-groups">No bots</div>':currentSquadExport.bots.map(b=>{const tok=b.token||"",ts=tok.length>24?tok.slice(0,12)+"..."+tok.slice(-8):(tok||"—");return`<div class="profile-row"><div class="squad-bot-top"><div class="squad-bot-ic">${esc((b.nickname||"B")[0].toUpperCase())}</div><div><b>${esc(b.nickname)}</b><div style="font-size:11px;color:var(--dim)">Lv.${b.level} · ${esc(b.region)}</div></div></div><div class="squad-bot-row"><div class="k">Acc ID</div><div class="v">${esc(b.account_id||"—")}</div><button class="squad-copy" type="button" onclick="copyText('${escAttr(b.account_id||"")}','Acc ID')"><i class="fa-regular fa-copy"></i></button></div><div class="squad-bot-row"><div class="k">Guest UID</div><div class="v">${esc(b.auth_uid||"—")}</div><button class="squad-copy" type="button" onclick="copyText('${escAttr(b.auth_uid||"")}','UID')"><i class="fa-regular fa-copy"></i></button></div><div class="squad-bot-row"><div class="k">Password</div><div class="v">${esc(b.password||"—")}</div><button class="squad-copy" type="button" onclick="copyText('${escAttr(b.password||"")}','Password')"><i class="fa-regular fa-copy"></i></button></div><div class="squad-bot-row"><div class="k">Token</div><div class="v">${esc(ts)}</div><button class="squad-copy" type="button" onclick="copyText('${escAttr(tok)}','Token')"><i class="fa-regular fa-copy"></i></button></div></div>`}).join("");
+    $("squad-modal").classList.add("active");
+}
+function downloadSquadInfo(){if(!currentSquadExport||!currentSquadExport.bots.length)return;const l=["OB56 ARIYAN GLORY BOT — SQUAD INFO","Guild: "+currentSquadExport.clanId,"",...currentSquadExport.bots.flatMap((b,i)=>["BOT "+(i+1),"Name: "+(b.nickname||""),"UID: "+(b.auth_uid||""),"Account ID: "+(b.account_id||""),"Password: "+(b.password||""),"Token: "+(b.token||""),""])];const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\uFEFF"+l.join("\r\n")],{type:"text/plain"}));a.download="OB56-ARIYAN-Squad-"+currentSquadExport.clanId+".txt";a.click()}
+function closeSquadModal(){$("squad-modal").classList.remove("active")}
+
+let _lTimer=null,_lPoll=null,_lStart=0;
+function closeLaunchModal(){if(_lTimer){clearInterval(_lTimer);_lTimer=null}if(_lPoll){clearInterval(_lPoll);_lPoll=null}$("premium-load").classList.remove("active");$("launch-btn").dataset.loading="false";$("launch-btn").querySelector("i").className="fa-solid fa-bolt";updateLaunchButton()}
+async function launchGroup(){
+    const clan=$("g-clan").value.trim(),count=parseInt($("g-count").value,10),region=$("g-region").value;
+    if(!clan){toast("Enter Guild ID","error");return}if(me.credits<count){toast("Not enough credits","error");return}
+    const btn=$("launch-btn");btn.dataset.loading="true";btn.disabled=true;btn.querySelector("i").className="fa-solid fa-spinner";$("launch-text").innerText="Starting…";
+    $("lm-region").innerText=region;$("lm-clan").innerText=clan;$("lm-cost").innerText=count+" credits";$("lm-foot-btn").innerText="Working...";
+    $("premium-load").classList.add("active");_lStart=Date.now();
+    _lTimer=setInterval(()=>{const s=Math.floor((Date.now()-_lStart)/1000);$("lm-elapsed").innerText=`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`},500);
+    try{
+        const d=await(await fetch("/api/user/start_guild",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({guild_id:clan,count,region})})).json();
+        if(!d.ok){toast(d.error||"Failed","error");closeLaunchModal();return}
+        me.credits=d.credits_left;$("credits-value").innerText=d.credits_left;loadMe(false);
+        let done=false;
+        const poll=async()=>{
+            if(done)return;
+            try{
+                const pd=await(await fetch("/api/progress")).json(),m=pd.create_meta||{},dn=Number(m.done||0),tot=Number(m.total||count),st=Number(m.step||1);
+                $("lm-gen-count").innerText=`${dn} / ${tot}`;$("lm-bar-fill").style.width=(st>=3?95:Math.max(12,Math.round((dn/Math.max(1,tot))*85)))+"%";$("lm-live-msg").innerText=m.stage_text||"Working...";
+                if(!pd.creating&&(Date.now()-_lStart)>1200){done=true;$("lm-bar-fill").style.width="100%";$("lm-foot-btn").innerText="Ready ✓";loadBots();setTimeout(closeLaunchModal,900)}
+            }catch(_){}
+        };
+        _lPoll=setInterval(poll,700);poll();
+    }catch(_){toast("Network error","error");closeLaunchModal()}
+}
+
+async function redeemCoupon(){const code=$("coupon-input").value.trim().toUpperCase(),msg=$("redeem-msg");msg.className="msg";if(!code)return;const d=await(await fetch("/api/user/redeem",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code})})).json();if(d.ok){msg.className="msg ok";msg.innerText=`Added +${d.credits_added} credits. Balance: ${d.new_balance}`;me.credits=d.new_balance;$("credits-value").innerText=d.new_balance;$("acc-credits").innerText=d.new_balance;$("coupon-input").value="";updateLaunchButton();toast("Redeemed!","success")}else{msg.className="msg err";msg.innerText=d.error||"Invalid"}}
+async function loadHistory(){const d=await(await fetch("/api/user/history")).json(),box=$("history-list");if(!d.ok||!d.history||!d.history.length){box.innerHTML='<div class="empty-groups">No history yet</div>';return}box.innerHTML=d.history.map(h=>`<div class="tx-row"><div><div class="tx-title">Guild ${esc(h.guild_id)}</div><div class="tx-time">${esc(h.region||"BD")} · ${h.at?new Date(h.at*1000).toLocaleString():"—"}</div></div><div class="tx-amt">${h.count} bots</div></div>`).join("")}
+async function changePassword(){const o=$("pw-old").value,n=$("pw-new").value,c=$("pw-confirm").value,msg=$("pw-msg");msg.className="msg";if(!o||!n||n!==c||n.length<4){msg.className="msg err";msg.innerText="Check passwords (min 4 chars)";return}const d=await(await fetch("/api/user/change_password",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({old_password:o,new_password:n})})).json();if(d.ok){msg.className="msg ok";msg.innerText="Password updated!";$("pw-old").value="";$("pw-new").value="";$("pw-confirm").value=""}else{msg.className="msg err";msg.innerText=d.error||"Failed"}}
+function toggleAvatarMenu(){$("avatar-menu").classList.toggle("active")}function closeAvatarMenu(){$("avatar-menu").classList.remove("active")}
+document.addEventListener("click",e=>{if(!e.target.closest("#avatar-menu")&&!e.target.closest("#tb-avatar"))closeAvatarMenu()});
+function openBuyCredits(){toast("Contact Dev @SALIM_BABY to buy credits!","info")}
+function closeNotice(){dismissedNotices.add($("notice-title").innerText);try{localStorage.setItem("ARIYAN_notices_seen",JSON.stringify([...dismissedNotices]))}catch(_){}$("notice-bg").classList.remove("active")}
+async function checkNotices(){try{const s=localStorage.getItem("ARIYAN_notices_seen");if(s)dismissedNotices=new Set(JSON.parse(s))}catch(_){}try{const d=await(await fetch("/api/notices")).json();if(!d.ok||!d.notices)return;const n=d.notices.find(x=>!dismissedNotices.has(x.title));if(!n)return;$("notice-title").innerText=n.title;$("notice-msg").innerText=n.message;$("notice-bg").classList.add("active")}catch(_){}}
+function manualRefresh(){loadBots();loadMe(false);toast("Refreshed","info")}
+$("g-count").addEventListener("change",updateLaunchButton);
+
+/* INDEXER */
+let idxAllAccounts=[],idxAllTeams=[],idxClanMap={},idxActiveFilter="all",idxActiveLogFilter="all",idxLastLogsRaw=[],_idxLoading=false;
+async function idxLoad(){
+    if(_idxLoading)return;_idxLoading=true;
+    try{
+        const [d,td]=await Promise.all([apiJson("/api/stats"),apiJson("/api/teams")]);
+        idxAllAccounts=d.accounts||[];idxAllTeams=td.teams||[];idxClanMap=d.clans||{};
+        $("s-accounts").textContent=`${Number(d.total_online||0)}/${Number(d.total_accounts||idxAllAccounts.length)}`;
+        $("s-online-hint").textContent=`${idxAllAccounts.length} registered · ${Number(d.team_size||0)} in lobby`;
+        $("s-matches").textContent=Number(d.total_matches||0).toLocaleString();
+        $("s-started-hint").textContent=`Started: ${Number(d.total_matches_started||0).toLocaleString()}`;
+        $("s-active").textContent=Number(d.total_active_matches||0).toLocaleString();
+        $("s-exp").textContent=`${Number(d.real_weekly_glory||0).toLocaleString()} Wk / ${Number(d.real_bots_glory||0).toLocaleString()} Bots`;
+        $("s-rate").textContent=`+${Number(d.real_weekly_gained||0).toLocaleString()} gained`;
+        const allP=idxAllAccounts.length>0&&idxAllAccounts.every(a=>a.is_paused||String(a.status||"").toUpperCase()==="PAUSED");
+        $("pause-all").innerHTML=allP?'<i class="fa-solid fa-play"></i> Resume all':'<i class="fa-solid fa-pause"></i> Pause all';
+        const byClan=new Map();idxAllTeams.forEach(t=>{const cid=String(t.clan_id||"");if(cid){if(!byClan.has(cid))byClan.set(cid,[]);byClan.get(cid).push(t)}});
+        $("g-count-lbl").textContent=byClan.size;
+        let gHtml="";
+        byClan.forEach((teams,cid)=>{
+            const ci=idxClanMap[cid]||(teams[0]&&teams[0].clan_info)||{};
+            gHtml+=`<div class="gi-card"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><div><b>${esc(ci.clan_name||("Guild "+cid))}</b> (ID: ${esc(cid)})<div style="font-size:11px;color:var(--dim)">Members: ${ci.member_count||0}/${ci.capacity||55} · Squads: ${teams.length}</div></div><div style="text-align:right"><b style="color:var(--cyan)">Weekly: ${Number(ci.weekly_glory||0).toLocaleString()}</b><div style="font-size:11px;color:var(--mint)">+${Number(ci.weekly_gained||0).toLocaleString()} gain · Total: ${Number(ci.total_glory||0).toLocaleString()}</div></div></div></div>`;
+        });
+        patchHtml($("guild-indexer-list"),gHtml||'<div class="empty-groups">No guilds yet</div>');
+        idxRenderAccounts();idxRenderLogs(d.logs);
+    }catch(_){}finally{_idxLoading=false}
+}
+function idxRenderAccounts(){
+    const q=$("search").value.trim().toLowerCase();
+    const rows=idxAllAccounts.filter(a=>{const st=String(a.status||"").toUpperCase(),p=!!(a.is_paused||st==="PAUSED"),am=Number(a.active_matches||0);if(idxActiveFilter==="match"&&!(am>0||st.includes("IN_MATCH")))return false;if(idxActiveFilter==="search"&&!st.includes("SEARCH"))return false;if(idxActiveFilter==="paused"&&!p)return false;return`${a.nickname||""} ${a.uid||""} ${a.clan_id||""}`.toLowerCase().includes(q)});
+    patchHtml($("accounts"),rows.length?rows.map(a=>{const uid=String(a.uid??""),st=String(a.status||"ONLINE").toUpperCase(),p=!!(a.is_paused||st==="PAUSED");return`<article class="account"><div style="display:flex;justify-content:space-between;gap:8px"><div><b>${esc(a.nickname||uid)}</b> <span style="font-size:11px;color:var(--cyan)">${a.in_guild?"In Guild ✓":"Joining..."}</span><div style="font-size:11px;color:var(--dim)">UID ${esc(uid)} · Guild ${esc(a.clan_id||"—")} · ${esc(a.region||"BD")}</div></div><b style="font-size:11px;color:var(--mint)">${p?"PAUSED":esc(st)}</b></div><div style="font-size:11px;color:var(--dim);margin:6px 0">Lv.${a.level||1} · Glory: <b>${Number(a.clan_glory||0).toLocaleString()}</b> · Done: <b>${a.matches_played||0}</b> · Live: <b>${a.active_matches||0}</b></div><div style="display:flex;gap:6px"><button class="btn small" data-action="pause" data-uid="${escAttr(uid)}">${p?"Resume":"Pause"}</button><button class="btn small" data-action="refresh" data-uid="${escAttr(uid)}">Refresh</button><button class="btn small danger" data-action="delete" data-uid="${escAttr(uid)}" data-auth="${escAttr(a.auth_uid||"")}">Remove</button></div></article>`}).join(""):'<div class="empty-groups">No matching bots</div>');
+}
+function idxRenderLogs(logs){if(logs!==undefined)idxLastLogsRaw=logs||[];const lq=($("log-search")?.value||"").trim().toLowerCase();const rows=idxLastLogsRaw.slice(-150).reverse().filter(x=>(idxActiveLogFilter==="all"||String(x.level||"info").toLowerCase()===idxActiveLogFilter)&&(!lq||String(x.message||"").toLowerCase().includes(lq)));patchHtml($("logs"),rows.length?rows.map(x=>`<div class="log ${esc(x.level||"info")}"><time>${esc(x.time||"")}</time><span>${esc(x.message||"")}</span></div>`).join(""):'<div class="empty-groups">No logs</div>')}
+$("view-indexer").addEventListener("click",async e=>{const f=e.target.closest(".ftab");if(f){f.parentElement.querySelectorAll(".ftab").forEach(x=>x.classList.remove("active"));f.classList.add("active");if(f.dataset.lfilter!==undefined){idxActiveLogFilter=f.dataset.lfilter;idxRenderLogs()}else{idxActiveFilter=f.dataset.filter;idxRenderAccounts()}return}const b=e.target.closest("[data-action]");if(b){const a=b.dataset.action,uid=b.dataset.uid,auth=b.dataset.auth||"";if(a==="delete"&&!confirm("Remove "+uid+"?"))return;await apiJson({pause:"/api/account/pause",refresh:"/api/account/refresh",delete:"/api/account/delete"}[a],{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(a==="delete"?{uid,auth_uid:auth}:{uid})});toast("Done","success");setTimeout(idxLoad,350)}});
+$("search").addEventListener("input",idxRenderAccounts);$("log-search").addEventListener("input",()=>idxRenderLogs());
+$("refresh").onclick=async()=>{$("refresh-label").textContent="Syncing…";await idxLoad();$("refresh-label").textContent="Refresh"};
+$("pause-all").onclick=async()=>{await apiJson("/api/account/pause_all",{method:"POST"});toast("Updated","info");idxLoad()};
+$("clear-logs").onclick=async()=>{await apiJson("/api/logs/clear",{method:"POST"});toast("Cleared","info");idxLoad()};
+$("add-account").onclick=()=>$("overlay").classList.add("show");$("cancel").onclick=()=>$("overlay").classList.remove("show");
+$("account-form").onsubmit=async e=>{e.preventDefault();try{await apiJson("/api/account/add",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({uid:$("idx-uid").value.trim(),password:$("idx-password").value})});$("overlay").classList.remove("show");e.target.reset();toast("Added","success");setTimeout(idxLoad,500)}catch(err){toast(err.message,"error")}};
+
+/* ADMIN */
+let _admLogFilter="all",_admCouponFilter="all";
+async function admSubmitPw(e){e.preventDefault();const pw=$("pw").value,err=$("lg-err");err.innerText="";try{const d=await(await fetch("/api/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:pw})})).json();if(d.ok)admShowContent(d.role||"admin");else err.innerText=d.error||"Wrong password"}catch(_){err.innerText="Network error"}}
+function admShowContent(role="admin"){adminUnlocked=true;$("login-screen").style.display="none";$("admin-content").style.display="block";$("adm-role-badge").innerText="["+String(role).toUpperCase()+"]";admRefreshAll()}
+async function admCheckSession(){try{const d=await(await fetch("/api/auth/me")).json();if(d.ok&&d.is_admin)admShowContent(d.role||"admin");else{adminUnlocked=false;$("login-screen").style.display="flex";$("admin-content").style.display="none"}}catch(_){}}
+function admRefreshAll(){admLoadStats();admLoadSquads();admLoadLogs();admLoadEngineSettings();admLoadCoupons();admLoadUsers();admLoadNotices();admLoadHistory()}
+async function admManualRefresh(){$("refresh-admin").disabled=true;await Promise.all([admLoadStats(),admLoadSquads(),admLoadLogs(),admLoadCoupons(),admLoadUsers(),admLoadNotices(),admLoadHistory()]);$("refresh-admin").disabled=false;toast("Refreshed","info")}
+function adminConfirm(title,msg,withInp=false,ph=""){const bg=$("adm-pop-bg"),inp=$("adm-pop-input");$("adm-pop-tt").innerText=title;$("adm-pop-msg").innerText=msg;inp.style.display=withInp?"block":"none";inp.value="";inp.placeholder=ph;bg.style.display="flex";return new Promise(r=>{const done=v=>{bg.style.display="none";r(v)};$("adm-pop-yes").onclick=()=>done(withInp?inp.value:true);$("adm-pop-no").onclick=()=>done(withInp?null:false)})}
+async function admLoadStats(){try{const d=await(await fetch("/api/admin/stats")).json();if(!d.ok)return;$("st-users").innerText=d.total_users;$("st-credits").innerText=d.total_credits;$("st-bots").innerText=`${d.online_bots||0}/${d.total_bots||0}`;$("st-matches").innerText=d.active_matches||0;$("st-glory").innerText=Number(d.total_glory||0).toLocaleString();$("st-coupons").innerText=d.total_coupons}catch(_){}}
+async function admBulkAction(action){if(action==="restart_all"&&!(await adminConfirm("Restart All","Restart all active squads?")))return;const d=await(await fetch("/api/admin/bulk",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action})})).json();toast(d.ok?"Done":(d.error||"Failed"),d.ok?"success":"error");admRefreshAll()}
+function admSetLogFilter(m,btn){_admLogFilter=m;document.querySelectorAll("[data-lf]").forEach(b=>b.classList.remove("active"));if(btn)btn.classList.add("active");admLoadLogs()}
+async function admLoadLogs(){try{const d=await(await fetch("/api/admin/logs")).json();let items=d.ok?(d.logs||[]):[];if(_admLogFilter==="error")items=items.filter(x=>["error","warning"].includes(String(x.level||"").toLowerCase()));$("logs-box").innerHTML=items.slice(-60).reverse().map(x=>`<div class="adm-log-row ${esc(String(x.level||"info").toLowerCase())}">[${esc(x.time||"")}] ${esc(x.message||"")}</div>`).join("")||'<div class="empty-groups">No logs</div>'}catch(_){}}
+async function admLoadSquads(){try{const d=await(await fetch("/api/admin/squads")).json(),teams=d.ok?(d.teams||[]):[];$("adm-sq-cnt").innerText=teams.length;$("squads-box").innerHTML=teams.map(t=>{const gid=String(t.group_id||t.clan_id||"");return`<div class="row"><div><b>#${esc(gid)} · ${esc(t.clan_name||("Guild "+t.clan_id))}</b> [${esc(t.region||"BD")}]<div style="font-size:11px;color:var(--dim)">${t.alive_bots||0}/${t.count||4} online · ${t.guild_members_matched||0}/${t.count||4} in guild · ${t.active_matches||0} live · ${t.matches_played||0} done · ${Number(t.group_glory||0).toLocaleString()} G</div></div><div class="adm-acts"><button class="adm-sm" onclick="admTeamAct('${escAttr(gid)}','toggle_pause')">Pause/Run</button><button class="adm-sm" onclick="admTeamAct('${escAttr(gid)}','restart')">Restart</button><button class="adm-sm danger" onclick="admTeamDel('${escAttr(gid)}')">Delete</button></div></div>`}).join("")||'<div class="empty-groups">No active squads</div>'}catch(_){}}
+async function admTeamAct(gid,action){await fetch("/api/team/action",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({group_id:gid,action})});toast("Updated","success");setTimeout(admRefreshAll,500)}
+async function admTeamDel(gid){if(!(await adminConfirm("Delete Squad #"+gid,"Delete this squad?")))return;await fetch("/api/team/delete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({group_id:gid})});toast("Deleted","success");setTimeout(admRefreshAll,500)}
+async function admLoadEngineSettings(){try{const d=await(await fetch("/api/admin/settings")).json();if(!d.ok)return;[["eng-conc",d.max_concurrent_matches],["eng-idle",d.match_idle_timeout],["eng-search",d.match_search_timeout],["eng-ttl",d.token_cache_ttl],["eng-delay",d.new_match_delay],["eng-fastleave",d.fast_match_leave_seconds]].forEach(([id,v])=>{if(v!==undefined&&$(id)&&document.activeElement!==$(id))$(id).value=v})}catch(_){}}
+async function admSaveEngineSettings(){const payload={max_concurrent_matches:parseInt($("eng-conc").value||"8",10),match_idle_timeout:parseFloat($("eng-idle").value||"45"),match_search_timeout:parseFloat($("eng-search").value||"45"),token_cache_ttl:parseInt($("eng-ttl").value||"18000",10),new_match_delay:parseFloat($("eng-delay").value||"0.05"),fast_match_leave_seconds:parseFloat($("eng-fastleave").value||"0")};const d=await(await fetch("/api/admin/settings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)})).json();$("eng-msg").className=d.ok?"msg ok":"msg err";$("eng-msg").innerText=d.ok?"Saved!":"Failed";toast(d.ok?"Saved":"Failed",d.ok?"success":"error")}
+async function admCreateNotice(){const title=$("nt-title").value.trim(),msg=$("nt-msg").value.trim(),resp=$("nt-resp");if(!title||!msg)return;const d=await(await fetch("/api/admin/notice/create",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({title,message:msg})})).json();if(d.ok){resp.className="msg ok";resp.innerText="Posted!";$("nt-title").value="";$("nt-msg").value="";admLoadNotices()}}
+async function admLoadNotices(){try{const d=await(await fetch("/api/admin/notices")).json();$("notices-box").innerHTML=(d.ok&&d.notices&&d.notices.length)?d.notices.map(n=>`<div class="row"><div><b>${esc(n.title)}</b><div style="font-size:11px;color:var(--dim)">${esc(n.message)}</div></div><button class="adm-sm danger" onclick="admDismissNotice('${escAttr(n.id)}')">Delete</button></div>`).join(""):'<div class="empty-groups">No notices</div>'}catch(_){}}
+async function admDismissNotice(id){await fetch("/api/admin/notice/dismiss",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id})});admLoadNotices()}
+async function admCreateCoupon(){const credits=parseInt($("cp-credits").value,10),count=Math.max(1,Math.min(20,parseInt($("cp-count").value||"1",10))),msg=$("cp-msg");const d=await(await fetch("/api/admin/coupon/create",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({credits,count})})).json();if(d.ok){const list=d.codes||[d.code];msg.className="msg ok";msg.innerHTML=list.length>1?`Generated ${list.length} codes <button class="adm-sm" onclick="copyText('${escAttr(list.join("\n"))}','Codes')">Copy All</button>`:`<b>${esc(d.code)}</b> (${d.credits} credits)`;admLoadCoupons();admLoadStats()}}
+async function admAddCredits(){const username=$("ac-user").value.trim(),amount=parseInt($("ac-amt").value,10),msg=$("ac-msg");const d=await(await fetch("/api/admin/credits/add",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username,amount})})).json();msg.className=d.ok?"msg ok":"msg err";msg.innerText=d.ok?"New balance: "+d.new_balance:(d.error||"Failed");admLoadUsers();admLoadStats()}
+function admSetCouponFilter(m,btn){_admCouponFilter=m;document.querySelectorAll("[data-cf]").forEach(b=>b.classList.remove("active"));if(btn)btn.classList.add("active");admLoadCoupons()}
+async function admDeleteCoupon(code){await fetch("/api/admin/coupon/delete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code})});admLoadCoupons();admLoadStats()}
+async function admClearUsedCoupons(){await fetch("/api/admin/coupon/delete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:"used"})});admLoadCoupons();admLoadStats()}
+async function admLoadCoupons(){try{const d=await(await fetch("/api/admin/coupons")).json();let list=d.ok?(d.coupons||[]):[];if(_admCouponFilter==="unused")list=list.filter(c=>!c.used_by);$("coupons-box").innerHTML=list.map(c=>`<div class="row"><div><b style="color:var(--cyan)">${esc(c.code)}</b> (${c.credits} cr) <span style="font-size:11px;color:var(--dim)">${c.used_by?"Used by "+esc(c.used_by):"Unused"}</span></div><div class="adm-acts"><button class="adm-sm" onclick="copyText('${escAttr(c.code)}','Coupon')">Copy</button><button class="adm-sm danger" onclick="admDeleteCoupon('${escAttr(c.code)}')">Del</button></div></div>`).join("")||'<div class="empty-groups">No coupons</div>'}catch(_){}}
+async function admQuickCredit(u,delta){await fetch("/api/admin/credits/add",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:u,amount:delta})});admLoadUsers();admLoadStats()}
+async function admResetPw(u){const pw=await adminConfirm("Reset Password","New password for "+u,true,"Min 4 chars");if(!pw||pw.trim().length<4)return;await fetch("/api/admin/user/action",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:u,action:"reset_password",password:pw.trim()})});toast("Updated","success")}
+function admToggleCreateUserBox(){const el=$("create-user-box");el.style.display=el.style.display==="none"?"block":"none"}
+async function admCreateUser(){const username=$("nu-name").value.trim().toLowerCase(),password=$("nu-pw").value.trim(),credits=parseInt($("nu-cr").value||"0",10);const d=await(await fetch("/api/admin/user/action",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username,action:"create_user",password,credits})})).json();if(d.ok){toast("Created","success");admToggleCreateUserBox();admLoadUsers();admLoadStats()}else toast(d.error||"Failed","error")}
+async function admDeleteUser(u){if(!(await adminConfirm("Delete User","Delete "+u+"?")))return;await fetch("/api/admin/user/action",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:u,action:"delete_user"})});admLoadUsers();admLoadStats()}
+async function admLoadUsers(){try{const d=await(await fetch("/api/admin/users")).json();$("users-box").innerHTML=(d.ok&&d.users)?d.users.map(u=>`<div class="row"><div><b>${esc(u.username)}</b> <span style="color:var(--cyan)">(${u.credits} cr)</span></div><div class="adm-acts"><button class="adm-sm" onclick="admQuickCredit('${escAttr(u.username)}',10)">+10</button><button class="adm-sm" onclick="admQuickCredit('${escAttr(u.username)}',-10)">-10</button><button class="adm-sm" onclick="admResetPw('${escAttr(u.username)}')">PW</button><button class="adm-sm danger" onclick="admDeleteUser('${escAttr(u.username)}')">Del</button></div></div>`).join(""):'';}catch(_){}}
+async function admLoadHistory(){try{const d=await(await fetch("/api/admin/history")).json();$("history-box").innerHTML=(d.ok&&d.history)?d.history.map(h=>`<div class="row"><div>@${esc(h.username)} → Guild <b>${esc(h.guild_id)}</b> (${esc(h.region||"BD")}) · ${h.count} bots</div><div style="font-size:11px;color:var(--dim)">${h.at?new Date(h.at*1000).toLocaleString():"—"}</div></div>`).join(""):'';}catch(_){}}
+$("admin-search").addEventListener("input",e=>{const q=e.target.value.trim().toLowerCase();document.querySelectorAll("#users-box .row,#coupons-box .row,#history-box .row").forEach(r=>{r.hidden=q!==""&&!r.textContent.toLowerCase().includes(q)})});
+$("pw-toggle").addEventListener("click",()=>{const p=$("pw"),v=p.type==="password";p.type=v?"text":"password"});
+
+/* TIMERS & BOOT */
+setInterval(()=>{if(document.visibilityState==="visible"&&activeView==="dashboard"&&lastBotFetch){const el=$("last-updated");if(el)el.innerText=Math.floor((Date.now()-lastBotFetch)/1000)+"s ago"}},1000);
+setInterval(()=>{if(document.visibilityState!=="visible"||Date.now()<_touchScrollUntil)return;if(activeView==="dashboard"&&$("page-home").classList.contains("active"))loadBots();else if(activeView==="indexer")idxLoad()},3500);
+setInterval(()=>{if(document.visibilityState!=="visible"||Date.now()<_touchScrollUntil)return;if(activeView==="admin"&&adminUnlocked)admRefreshAll();else if(activeView==="dashboard")loadMe(false)},10000);
+
+(async function boot(){
+    const path=window.location.pathname||"/";
+    if(path.startsWith("/admin-panel")){openView("admin");return}
+    if(path==="/index"){openView("indexer");return}
+    try{const d=await(await fetch("/api/auth/me")).json();if(d.ok){if(d.is_admin&&(d.username==="__owner__"||d.username==="__admin__")&&path!=="/dashboard"){openView("admin");return}openView("dashboard");return}}catch(_){}
+    openView("login");
+})();
+</script>
+</body>
+</html>
